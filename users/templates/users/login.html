@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1f1c2c, #928DAB);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(14px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            text-align: center;
+            width: 350px;
+            max-width: 90%;
+        }
+
+        .login-container h2 {
+            margin-bottom: 25px;
+            color: #fff;
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .login-container label {
+            display: block;
+            text-align: left;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #f1f1f1;
+            font-size: 14px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .login-container input {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 12px;
+            outline: none;
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            font-size: 15px;
+            box-shadow: inset 3px 3px 6px rgba(0,0,0,0.4),
+                        inset -3px -3px 6px rgba(255,255,255,0.1);
+            transition: 0.3s ease;
+        }
+
+        .login-container input:focus {
+            background: rgba(255,255,255,0.25);
+            box-shadow: 0 0 8px #00c6ff;
+            border: 1px solid #00c6ff;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+        }
+
+        .toggle-password svg {
+            width: 22px;
+            height: 22px;
+            fill: #ddd;
+            transition: 0.3s ease;
+        }
+
+        .toggle-password:hover svg {
+            fill: #00c6ff;
+        }
+
+        .login-container button {
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 114, 255, 0.5);
+        }
+
+        .login-container button:hover {
+            background: linear-gradient(135deg, #0072ff, #00c6ff);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 114, 255, 0.7);
+        }
+
+        .login-container p {
+            margin-top: 18px;
+            font-size: 14px;
+            color: #eee;
+        }
+
+        .login-container a {
+            color: #00c6ff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .login-container a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            color: #ff4d4d;
+            margin-bottom: 15px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h2>User Login</h2>
+
+        {% if error %}
+            <p class="error-message">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <label for="username">Username:</label>
+            <div class="input-group">
+                <input type="text" name="username" required>
+            </div>
+
+            <label for="password">Password:</label>
+            <div class="input-group">
+                <input type="password" id="password" name="password" required>
+                <span class="toggle-password" onclick="togglePassword()">
+                    <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 
+                        6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zm0 
+                        12c-2.49 0-4.5-2.01-4.5-4.5S9.51 7.5 12 
+                        7.5 16.5 9.51 16.5 12 14.49 16.5 12 
+                        16.5z"/>
+                        <circle cx="12" cy="12" r="2.5"/>
+                    </svg>
+                </span>
+            </div>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <p>Don't have an account? <a href="{% url 'register' %}">Register here</a></p>
+    </div>
+
+    
+</body>
+</html>

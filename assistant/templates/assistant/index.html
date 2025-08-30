@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Jarvis AI Assistant</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: white;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    .circle-wave {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #00ffe1 20%, transparent 70%);
+      animation: pulse 2s infinite ease-in-out;
+      box-shadow: 0 0 20px #00ffe1, 0 0 40px #00ffe1;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      50% {
+        transform: scale(1.1);
+        opacity: 0.7;
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* .circle-wave {
+      position: absolute;
+    
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #00ffe1 20%, transparent 70%);
+      animation: pulse 2s infinite ease-in-out, moveAround 10s infinite linear;
+      box-shadow: 0 0 20px #00ffe1, 0 0 40px #00ffe1;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      50% {
+        transform: scale(1.1);
+        opacity: 0.7;
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    
+    @keyframes moveAround {
+      0% {
+        top: 10%;
+        left: 10%;
+      }
+
+      25% {
+        top: 10%;
+        left: 70%;
+      }
+
+      50% {
+        top: 70%;
+        left: 70%;
+      }
+
+      75% {
+        top: 70%;
+        left: 10%;
+      }
+
+      100% {
+        top: 10%;
+        left: 10%;
+      }
+    } */
+
+
+    h1 {
+      font-size: 32px;
+      margin-top: 20px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 15px 30px;
+      font-size: 20px;
+      background: #00ffcc;
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-bottom: 30px;
+      box-shadow: 0 4px 15px rgba(0, 255, 204, 0.6);
+      transition: transform 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    .robot-inside {
+      width: 80%;
+      height: 80%;
+      object-fit: contain;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    #output,
+    #response {
+      font-size: 20px;
+      color: #ffffff;
+      margin: 10px 0;
+      max-width: 80%;
+      text-align: center;
+    }
+
+    #history {
+      max-height: 200px;
+      overflow-y: auto;
+      width: 80%;
+      margin-top: 20px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: left;
+      font-size: 16px;
+    }
+
+    .log-entry {
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="circle-wave">
+    <svg class="robot-inside" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="48" stroke="#00ffe1" stroke-width="2" fill="#1a1a1a" />
+      <circle cx="35" cy="40" r="5" fill="#00ffe1">
+        <animate attributeName="r" values="5;7;5" dur="1s" repeatCount="indefinite" />
+      </circle>
+      <circle cx="65" cy="40" r="5" fill="#00ffe1">
+        <animate attributeName="r" values="5;7;5" dur="1s" begin="0.3s" repeatCount="indefinite" />
+      </circle>
+      <rect x="35" y="60" width="30" height="10" rx="5" fill="#00ffe1">
+        <animate attributeName="y" values="60;58;60" dur="1s" begin="0.6s" repeatCount="indefinite" />
+      </rect>
+    </svg>
+  </div>
+
+  <h1>🎙️ Jarvis Listening Mode</h1>
+  <button onclick="activateJarvis()">Start Talking</button>
+
+  <p id="output">Awaiting your command...</p>
+  <p id="response"></p>
+
+  <div id="history"></div>
+
+  <script>
+    const historyLog = [];
+    const MAX_HISTORY = 5;
+
+    function updateHistory(userText, jarvisText) {
+      const historyDiv = document.getElementById("history");
+      historyLog.push(`🗣️ You: ${userText}<br>🤖 Jarvis: ${jarvisText}`);
+      if (historyLog.length > MAX_HISTORY) historyLog.shift();
+      historyDiv.innerHTML = historyLog.map(item => `<div class='log-entry'>${item}</div>`).join('');
+    }
+
+    function activateJarvis() {
+      const recognition = new webkitSpeechRecognition();
+      recognition.lang = "en-IN";
+
+      recognition.onstart = function () {
+        document.getElementById("output").innerText = "🎙️ Jarvis is listening...";
+      };
+
+      recognition.onresult = function (event) {
+        const command = event.results[0][0].transcript;
+        document.getElementById("output").innerText = "✅ You said: " + command;
+
+        fetch(`/run/?query=${encodeURIComponent(command)}`)
+          .then(res => res.json())
+          .then(data => {
+            if (data.response) {
+              const responseText = data.response;
+              document.getElementById("response").innerText = "🧠 Jarvis: " + responseText;
+              const utterance = new SpeechSynthesisUtterance(responseText);
+              utterance.lang = 'en-IN';
+              speechSynthesis.speak(utterance);
+              updateHistory(command, responseText);
+            } else {
+              document.getElementById("response").innerText = "❌ Error: " + data.error;
+            }
+          })
+          .catch(err => {
+            document.getElementById("response").innerText = "❌ Network Error: " + err;
+          });
+      };
+
+      recognition.onerror = function (err) {
+        document.getElementById("response").innerText = "🎤 Mic Error: " + err.error;
+      };
+
+      recognition.start();
+    }
+  </script>
+</body>
+
+</html>
+
+<!-- netsh interface set interface "Wi-Fi" admin=disable -->
